@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pour Louisa ❤️</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root{
+    --rose: #ff6b9d;
+    --rose-fonce: #e0447a;
+    --violet: #a06bff;
+    --creme: #fff6f9;
+    --texte: #4a2b3a;
+    --ombre: 0 18px 45px rgba(180, 40, 90, .25);
+  }
+
+  html, body { height: 100%; }
+
+  body{
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--texte);
+    background: linear-gradient(160deg, #ffe3ee 0%, #ffd6e8 40%, #e9d8ff 100%);
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ---------- coeurs de fond ---------- */
+  .fond{ position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .fond span{
+    position: absolute;
+    bottom: -60px;
+    font-size: 22px;
+    opacity: .35;
+    animation: monte linear infinite;
+  }
+  @keyframes monte{
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: .4; }
+    90%  { opacity: .4; }
+    100% { transform: translateY(-115dvh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ---------- carte ---------- */
+  .app{ position: relative; z-index: 1; width: 100%; max-width: 560px; }
+
+  .ecran{ display: none; }
+  .ecran.actif{ display: block; animation: apparait .5s ease both; }
+  @keyframes apparait{
+    from{ opacity: 0; transform: translateY(18px) scale(.97); }
+    to  { opacity: 1; transform: none; }
+  }
+
+  .carte{
+    background: var(--creme);
+    border-radius: 26px;
+    padding: 34px 26px;
+    box-shadow: var(--ombre);
+    text-align: center;
+    border: 2px solid rgba(255,255,255,.9);
+  }
+
+  h1{
+    font-size: clamp(1.5rem, 6vw, 2.1rem);
+    line-height: 1.25;
+    margin-bottom: 10px;
+    color: var(--rose-fonce);
+  }
+  h2{
+    font-size: clamp(1.25rem, 5vw, 1.6rem);
+    line-height: 1.3;
+    margin-bottom: 14px;
+    color: var(--rose-fonce);
+  }
+  p{ font-size: clamp(.95rem, 3.6vw, 1.05rem); line-height: 1.6; }
+  .sous{ opacity: .7; font-size: .9rem; margin-top: 6px; }
+
+  /* ---------- boutons ---------- */
+  .boutons{ display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
+
+  .btn{
+    font: inherit;
+    font-weight: 700;
+    font-size: 1.05rem;
+    padding: 14px 30px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    color: #fff;
+    background: linear-gradient(135deg, var(--rose), var(--rose-fonce));
+    box-shadow: 0 10px 22px rgba(224, 68, 122, .35);
+    transition: transform .18s ease, box-shadow .18s ease, font-size .25s ease, padding .25s ease;
+    touch-action: manipulation;
+  }
+  .btn:hover{ transform: translateY(-3px) scale(1.04); }
+  .btn:active{ transform: scale(.96); }
+
+  .btn.gris{
+    background: #d9d0d6;
+    color: #8a7c85;
+    box-shadow: none;
+    cursor: not-allowed;
+    position: relative;
+  }
+  .btn.gris:hover{ transform: none; }
+
+  .btn.fuyard{ z-index: 50; }
+  /* une fois en fuite : il glisse jusqu'à sa nouvelle place au lieu de se téléporter */
+  .btn.fuyard.fuit{
+    transition: transform .55s cubic-bezier(.16, .84, .28, 1), opacity .3s ease;
+    will-change: transform;
+  }
+
+  .btn.secondaire{
+    background: transparent;
+    color: var(--rose-fonce);
+    box-shadow: none;
+    border: 2px solid rgba(224,68,122,.35);
+    font-size: .9rem;
+    padding: 10px 22px;
+  }
+
+  .moquerie{
+    margin-top: 18px;
+    min-height: 24px;
+    font-size: .95rem;
+    color: var(--rose-fonce);
+    font-weight: 600;
+  }
+
+  /* ---------- compatibilite ---------- */
+  .noms{
+    display: flex; align-items: center; justify-content: center;
+    gap: 14px; flex-wrap: wrap; margin-bottom: 18px;
+    font-size: clamp(1.1rem, 4.6vw, 1.5rem); font-weight: 800; color: var(--rose-fonce);
+  }
+  .noms .plus{ color: var(--violet); }
+
+  .coeur-zone{ position: relative; width: min(260px, 68vw); margin: 6px auto 4px; }
+  .coeur-zone svg{ width: 100%; height: auto; display: block; filter: drop-shadow(0 12px 24px rgba(224,68,122,.35)); animation: bat 1.1s ease-in-out infinite; }
+  @keyframes bat{
+    0%,100%{ transform: scale(1); }
+    18%    { transform: scale(1.08); }
+    36%    { transform: scale(1); }
+    54%    { transform: scale(1.05); }
+  }
+  .pourcent{
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding-bottom: 12%;
+    font-size: clamp(2rem, 11vw, 3.2rem);
+    font-weight: 900; color: #fff;
+    text-shadow: 0 3px 10px rgba(150,20,60,.45);
+    letter-spacing: -1px;
+  }
+
+  .barre{
+    height: 12px; border-radius: 999px; background: #f0dde5;
+    overflow: hidden; margin: 18px 0 12px;
+  }
+  .barre i{
+    display: block; height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--violet), var(--rose));
+    border-radius: 999px;
+    transition: width .45s ease;
+  }
+  .journal{
+    min-height: 52px; font-size: .95rem; font-weight: 600; color: #7a5568;
+  }
+  .journal .ok{ color: #2e9e6b; }
+
+  /* ---------- enveloppe ---------- */
+  .enveloppe-zone{ display: flex; justify-content: center; margin: 26px 0 10px; }
+  .enveloppe{
+    position: relative;
+    width: min(280px, 76vw);
+    aspect-ratio: 3 / 2;
+    cursor: pointer;
+    transition: transform .3s ease;
+    animation: flotte 2.4s ease-in-out infinite;
+  }
+  .enveloppe:hover{ transform: scale(1.05) rotate(-2deg); }
+  @keyframes flotte{
+    0%,100%{ transform: translateY(0); }
+    50%    { transform: translateY(-9px); }
+  }
+  .corps{
+    position: absolute; inset: 0;
+    background: linear-gradient(160deg, #ffb8d0, #ff8fb5);
+    border-radius: 12px;
+    box-shadow: 0 16px 32px rgba(224,68,122,.3);
+  }
+  .corps::before, .corps::after{
+    content: ""; position: absolute; bottom: 0; width: 56%; height: 100%;
+    background: rgba(255,255,255,.16);
+  }
+  .corps::before{ left: 0; clip-path: polygon(0 100%, 0 0, 100% 100%); }
+  .corps::after { right: 0; clip-path: polygon(100% 100%, 100% 0, 0 100%); }
+  .rabat{
+    position: absolute; top: 0; left: 0; width: 100%; height: 58%;
+    background: linear-gradient(160deg, #ff9dbe, #f2739e);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transition: transform .55s ease;
+    border-radius: 12px 12px 0 0;
+    z-index: 3;
+  }
+  .enveloppe.ouverte .rabat{ transform: rotateX(180deg); z-index: 0; }
+  .sceau{
+    position: absolute; top: 46%; left: 50%; transform: translate(-50%,-50%);
+    width: 46px; height: 46px; border-radius: 50%;
+    background: #d63d6f; color: #fff; z-index: 4;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+    box-shadow: 0 4px 10px rgba(0,0,0,.2);
+    transition: opacity .3s ease;
+  }
+  .enveloppe.ouverte .sceau{ opacity: 0; }
+  .indice{ font-size: .95rem; font-weight: 600; color: var(--rose-fonce); }
+
+  .lettre{
+    display: none;
+    background: #fffdf7;
+    border: 1px solid #f0e2ce;
+    border-radius: 16px;
+    padding: 26px 22px;
+    margin-top: 8px;
+    text-align: left;
+    box-shadow: inset 0 0 40px rgba(220,180,140,.15), 0 12px 26px rgba(0,0,0,.08);
+  }
+  .lettre.visible{ display: block; animation: deplie .6s ease both; }
+  @keyframes deplie{
+    from{ opacity: 0; transform: translateY(-14px) scaleY(.85); }
+    to  { opacity: 1; transform: none; }
+  }
+  .lettre p{ margin-bottom: 12px; font-size: 1rem; line-height: 1.75; }
+  .lettre .grand{
+    font-family: "Segoe Script", "Brush Script MT", "Comic Sans MS", cursive;
+    font-size: clamp(1.6rem, 7vw, 2.2rem);
+    text-align: center;
+    color: var(--rose-fonce);
+    margin: 18px 0 10px;
+  }
+  .lettre .signature{
+    text-align: right; font-style: italic; opacity: .8; margin-bottom: 0;
+  }
+
+  /* ---------- explosion ---------- */
+  .particules{ position: fixed; inset: 0; pointer-events: none; z-index: 99; overflow: hidden; }
+  .particules span{
+    position: absolute; top: 50%; left: 50%;
+    font-size: 28px;
+    animation: explose 1.5s cubic-bezier(.15,.7,.4,1) forwards;
+  }
+  @keyframes explose{
+    0%   { transform: translate(-50%,-50%) scale(.2) rotate(0deg); opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(var(--sc)) rotate(var(--rot)); opacity: 0; }
+  }
+
+  /* ---------- certificat ---------- */
+  .certificat{
+    border: 3px double var(--rose);
+    border-radius: 18px;
+    padding: 22px 18px;
+    margin-top: 20px;
+    background: #fff;
+  }
+  .certificat .titre{
+    font-size: .8rem; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--violet); font-weight: 800; margin-bottom: 12px;
+  }
+  .certificat .duo{
+    font-size: clamp(1.2rem, 5.5vw, 1.7rem); font-weight: 900; color: var(--rose-fonce);
+    line-height: 1.5;
+  }
+  .certificat .date{ font-size: .85rem; opacity: .65; margin-top: 12px; }
+  .tampon{ font-size: 42px; margin-top: 8px; display: block; animation: bat 1.4s ease-in-out infinite; }
+</style>
+</head>
+<body>
+
+<div class="fond" id="fond"></div>
+<div class="particules" id="particules"></div>
+
+<div class="app">
+
+  <!-- 1. CA VA ? -->
+  <section class="ecran actif" id="ecran1">
+    <div class="carte">
+      <h1>Coucou Louisa 👋</h1>
+      <p>Avant de commencer, une petite question très importante…</p>
+      <h2 style="margin-top:22px">Est-ce que tu vas bien ?</h2>
+      <div class="boutons">
+        <button class="btn" id="btnOui1">Oui 😊</button>
+        <button class="btn gris" id="btnNon1">Non</button>
+      </div>
+      <div class="moquerie" id="moquerie1"></div>
+    </div>
+  </section>
+
+  <!-- 2. COMPATIBILITE -->
+  <section class="ecran" id="ecran2">
+    <div class="carte">
+      <h2>Analyse de compatibilité amoureuse</h2>
+      <div class="noms">
+        <span>Louisa</span><span class="plus">+</span><span>Esteban</span>
+      </div>
+
+      <div class="coeur-zone">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ff8fb5"/>
+              <stop offset="100%" stop-color="#e0447a"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#g)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <div class="pourcent" id="pourcent">0%</div>
+      </div>
+
+      <div class="barre"><i id="barre"></i></div>
+      <div class="journal" id="journal">Démarrage du calcul…</div>
+
+      <div class="boutons" id="boutons2" style="display:none">
+        <button class="btn" id="btnSuite2">La suite 💌</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. LA LETTRE -->
+  <section class="ecran" id="ecran3">
+    <div class="carte">
+      <h2>Tu as reçu une lettre 💌</h2>
+      <p class="indice" id="indice">Clique dessus pour l'ouvrir…</p>
+
+      <div class="enveloppe-zone" id="envZone">
+        <div class="enveloppe" id="enveloppe">
+          <div class="corps"></div>
+          <div class="rabat"></div>
+          <div class="sceau">❤</div>
+        </div>
+      </div>
+
+      <div class="lettre" id="lettre">
+        <p>Louisa,</p>
+        <p>
+          Je pourrais écrire dix pages, mais en vrai tout tient en trois mots.
+          Tu es la personne qui me fait rire quand je devrais râler,
+          celle avec qui même les journées nulles deviennent supportables.
+        </p>
+        <p>
+          Merci d'être toi, tout simplement. Et voilà ce que je voulais te dire :
+        </p>
+        <p class="grand">Je t'aime ❤️</p>
+        <p class="signature">— Esteban</p>
+        <div class="boutons">
+          <button class="btn" id="btnSuite3">Continuer 💍</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. LA GRANDE QUESTION -->
+  <section class="ecran" id="ecran4">
+    <div class="carte">
+      <h2 id="question4">Est-ce que tu veux continuer ta vie avec moi&nbsp;?</h2>
+      <p class="sous" id="sous4">Prends ton temps… enfin non, pas trop 👀</p>
+      <div class="boutons" id="boutons4">
+        <button class="btn" id="btnOui4">Oui ❤️</button>
+        <button class="btn fuyard" id="btnNon4">Non</button>
+      </div>
+      <div class="moquerie" id="moquerie4"></div>
+    </div>
+  </section>
+
+  <!-- 5. FINAL -->
+  <section class="ecran" id="ecran5">
+    <div class="carte">
+      <h1>C'est bon 🎉</h1>
+      <p style="font-size:1.15rem;font-weight:700;color:var(--rose-fonce)">
+        Tu es officiellement en couple avec Esteban&nbsp;!
+      </p>
+      <div class="certificat">
+        <div class="titre">Certificat officiel</div>
+        <div class="duo">Louisa&nbsp;❤️&nbsp;Esteban<br><span style="font-size:.75em">100 % compatibles</span></div>
+        <span class="tampon">💞</span>
+        <div class="date" id="dateJour"></div>
+      </div>
+      <p class="sous" style="margin-top:18px">Aucun remboursement possible, désolé 😌</p>
+      <div class="boutons">
+        <button class="btn secondaire" id="btnRejouer">Recommencer</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- coeurs de fond ---------- */
+  (function fondCoeurs(){
+    var zone = $("fond"), emojis = ["❤️","💗","💖","💕","💘"];
+    for (var i = 0; i < 16; i++){
+      var s = document.createElement("span");
+      s.textContent = emojis[i % emojis.length];
+      s.style.left = Math.random() * 100 + "%";
+      s.style.fontSize = (14 + Math.random() * 22) + "px";
+      s.style.animationDuration = (9 + Math.random() * 10) + "s";
+      s.style.animationDelay = (-Math.random() * 15) + "s";
+      zone.appendChild(s);
+    }
+  })();
+
+  function montrer(id){
+    var ecrans = document.querySelectorAll(".ecran");
+    for (var i = 0; i < ecrans.length; i++) ecrans[i].classList.remove("actif");
+    $(id).classList.add("actif");
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- 1. est-ce que tu vas bien ---------- */
+  var refus = [
+    "Le bouton « Non » est en panne, désolé 🤷",
+    "J'ai essayé de le réparer, il marche toujours pas mdr",
+    "Bizarre, il n'y a que le « Oui » qui fonctionne 🤔",
+    "Insiste pas, il est cassé pour de vrai 😭",
+    "Bon… techniquement je l'ai jamais branché 😬"
+  ];
+  var iRefus = 0;
+
+  function taquine(){
+    $("moquerie1").textContent = refus[Math.min(iRefus, refus.length - 1)];
+    iRefus++;
+  }
+  // il est en "cursor:not-allowed" donc on écoute aussi le survol / le clic sur le parent
+  $("btnNon1").addEventListener("click", taquine);
+  $("btnNon1").addEventListener("mouseenter", taquine);
+  $("btnNon1").addEventListener("touchstart", function(e){ e.preventDefault(); taquine(); }, {passive:false});
+
+  $("btnOui1").addEventListener("click", function(){
+    montrer("ecran2");
+    lancerAnalyse();
+  });
+
+  /* ---------- 2. analyse de compatibilite ---------- */
+  var etapes = [
+    { p: 12,  t: "Connexion aux serveurs de l'amour…" },
+    { p: 26,  t: "Analyse du prénom Louisa… <span class='ok'>magnifique ✔</span>" },
+    { p: 38,  t: "Analyse du prénom Esteban… bon, ça peut passer 😏" },
+    { p: 52,  t: "Comptage des fous rires… <span class='ok'>beaucoup trop ✔</span>" },
+    { p: 66,  t: "Vérification du quota de câlins… <span class='ok'>largement dépassé ✔</span>" },
+    { p: 78,  t: "Détection d'un problème : Esteban est parfois relou…" },
+    { p: 88,  t: "Correction automatique appliquée <span class='ok'>✔</span>" },
+    { p: 99,  t: "Hmm… il manque 1 %, un instant…" },
+    { p: 100, t: "Ah non c'est bon : <span class='ok'>100 % compatibles ❤️</span>" }
+  ];
+
+  function lancerAnalyse(){
+    var i = 0, courant = 0;
+    $("barre").style.width = "0%";
+    $("pourcent").textContent = "0%";
+    $("boutons2").style.display = "none";
+
+    function etapeSuivante(){
+      if (i >= etapes.length){
+        $("boutons2").style.display = "flex";
+        return;
+      }
+      var e = etapes[i++];
+      $("journal").innerHTML = e.t;
+      $("barre").style.width = e.p + "%";
+
+      var depart = courant, arrivee = e.p, t0 = Date.now(), duree = 450;
+      (function anime(){
+        var k = Math.min(1, (Date.now() - t0) / duree);
+        var v = Math.round(depart + (arrivee - depart) * k);
+        $("pourcent").textContent = v + "%";
+        if (k < 1) requestAnimationFrame(anime);
+        else { courant = arrivee; setTimeout(etapeSuivante, e.p === 99 ? 1400 : 700); }
+      })();
+    }
+    setTimeout(etapeSuivante, 500);
+  }
+
+  $("btnSuite2").addEventListener("click", function(){ montrer("ecran3"); });
+
+  /* ---------- 3. la lettre ---------- */
+  $("enveloppe").addEventListener("click", function(){
+    if (this.classList.contains("ouverte")) return;
+    this.classList.add("ouverte");
+    $("indice").textContent = "…";
+    setTimeout(function(){
+      $("envZone").style.display = "none";
+      $("indice").style.display = "none";
+      $("lettre").classList.add("visible");
+    }, 600);
+  });
+
+  $("btnSuite3").addEventListener("click", function(){ montrer("ecran4"); });
+
+  /* ---------- 4. la grande question ---------- */
+  var non = $("btnNon4");
+  var oui = $("btnOui4");
+  var esquives = 0;
+  var textesNon = ["Non", "Nan", "Toujours non ?", "Attrape-moi 😏", "Nope", "Jamais !", "Trop lent mdr", "Abandonne 😌"];
+  var piquesNon = [
+    "Raté 😜",
+    "Il est rapide hein…",
+    "Tu n'y arriveras pas 😌",
+    "Sérieux, laisse tomber mdr",
+    "Ce bouton fait de la muscu"
+  ];
+
+  // le bouton garde une position de départ fixe et se déplace en translate :
+  // c'est ce qui permet de glisser au lieu de se téléporter.
+  var fuite = { base: null, dx: 0, dy: 0, taille: 1, dernierTexte: 0 };
+
+  function appliquer(){
+    non.style.transform = "translate(" + Math.round(fuite.dx) + "px," +
+                          Math.round(fuite.dy) + "px) scale(" + fuite.taille + ")";
+  }
+
+  function detacher(){
+    if (fuite.base) return;
+    var r = non.getBoundingClientRect();
+    document.body.appendChild(non);      // hors du conteneur animé, sinon le "fixed" dérive
+    non.style.position = "fixed";
+    non.style.margin = "0";
+    non.style.left = r.left + "px";
+    non.style.top = r.top + "px";
+    non.classList.add("fuit");
+    fuite.base = { x: r.left, y: r.top };
+  }
+
+  function zoneInterdite(){
+    // on évite toute la carte quand il y a la place autour, sinon juste le "Oui"
+    var carte = document.querySelector("#ecran4 .carte").getBoundingClientRect();
+    var l = non.offsetWidth, h = non.offsetHeight;
+    if (carte.width + 60 < window.innerWidth - l || carte.height + 60 < window.innerHeight - h){
+      return carte;
+    }
+    return oui.getBoundingClientRect();
+  }
+
+  function chevauche(x, y, l, h, z){
+    return x < z.right + 14 && x + l > z.left - 14 &&
+           y < z.bottom + 14 && y + h > z.top - 14;
+  }
+
+  // choisit le meilleur refuge : loin du curseur, dans l'écran, sans cacher la carte
+  function refuge(cx, cy){
+    var l = non.offsetWidth, h = non.offsetHeight, m = 10;
+    var maxX = Math.max(m, window.innerWidth - l - m);
+    var maxY = Math.max(m, window.innerHeight - h - m);
+    var r = non.getBoundingClientRect();
+    var bx = r.left + r.width / 2, by = r.top + r.height / 2;
+    var angle = Math.atan2(by - cy, bx - cx);   // direction opposée au curseur
+    var z = zoneInterdite();
+    var candidats = [], i;
+
+    // d'abord droit devant, puis en s'écartant petit à petit sur les côtés
+    for (i = 0; i < 10; i++){
+      var a = angle + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.55;
+      var saut = 210 + Math.random() * 90;
+      candidats.push([
+        Math.min(maxX, Math.max(m, bx + Math.cos(a) * saut - l / 2)),
+        Math.min(maxY, Math.max(m, by + Math.sin(a) * saut - h / 2))
+      ]);
+    }
+    // quelques points au hasard, au cas où il serait coincé dans un coin
+    for (i = 0; i < 10; i++){
+      candidats.push([m + Math.random() * (maxX - m), m + Math.random() * (maxY - m)]);
+    }
+
+    var meilleur = null, meilleurScore = -Infinity;
+    for (i = 0; i < candidats.length; i++){
+      var x = candidats[i][0], y = candidats[i][1];
+      var score = Math.min(320, Math.hypot(x + l / 2 - cx, y + h / 2 - cy));
+      if (chevauche(x, y, l, h, z)) score -= 500;
+      score -= Math.hypot(x - r.left, y - r.top) * 0.15;  // on préfère un saut court et net
+      if (score > meilleurScore){ meilleurScore = score; meilleur = { x: x, y: y }; }
+    }
+    return meilleur;
+  }
+
+  function esquiver(cx, cy){
+    detacher();
+    var but = refuge(cx, cy);
+    fuite.dx = but.x - fuite.base.x;
+    fuite.dy = but.y - fuite.base.y;
+    appliquer();
+
+    // on ne change pas le texte à chaque frame, sinon ça clignote
+    var t = Date.now();
+    if (t - fuite.dernierTexte > 650){
+      fuite.dernierTexte = t;
+      non.textContent = textesNon[esquives % textesNon.length];
+      if (esquives % 3 === 2){
+        $("moquerie4").textContent = piquesNon[Math.floor(esquives / 3) % piquesNon.length];
+      }
+      esquives++;
+    }
+  }
+
+  // il réagit à l'approche du curseur, pas seulement au survol : il glisse en continu
+  var dernierBond = 0;
+  document.addEventListener("mousemove", function(e){
+    if (!$("ecran4").classList.contains("actif") || non.style.display === "none") return;
+    var r = non.getBoundingClientRect();
+    var d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+    if (d > 150) return;
+    var t = Date.now();
+    if (d > 85 && t - dernierBond < 260) return;   // de près, il repart tout de suite
+    dernierBond = t;
+    esquiver(e.clientX, e.clientY);
+  }, { passive: true });
+
+  // sécurité clavier/clic + doigt sur mobile
+  non.addEventListener("mousedown", function(e){ esquiver(e.clientX, e.clientY); });
+  non.addEventListener("click", function(e){ esquiver(e.clientX, e.clientY); });
+  function doigt(e){
+    e.preventDefault();
+    var p = e.touches && e.touches[0];
+    var r = non.getBoundingClientRect();
+    esquiver(p ? p.clientX : r.left + r.width / 2, p ? p.clientY : r.top + r.height / 2);
+  }
+  non.addEventListener("touchstart", doigt, { passive: false });
+  non.addEventListener("touchmove", doigt, { passive: false });
+
+  var confirmations = [
+    { q: "T'es sûre&nbsp;? 👀",                 s: "Réfléchis bien…",                   b: "Oui&nbsp;!" },
+    { q: "Vraiment sûre&nbsp;?",                s: "C'est ta dernière chance 😏",       b: "OUI&nbsp;!!" },
+    { q: "Sûre de toi&nbsp;? C'est pour la vie hein 😳", s: "Après, c'est signé…",      b: "OUI JE SUIS SÛRE 😤" }
+  ];
+  var etape = 0;
+
+  oui.addEventListener("click", function(){
+    if (etape < confirmations.length){
+      var c = confirmations[etape++];
+      $("question4").innerHTML = c.q;
+      $("sous4").innerHTML = c.s;
+      oui.innerHTML = c.b;
+      oui.style.fontSize = (1.05 + etape * 0.22) + "rem";
+      oui.style.padding = (14 + etape * 5) + "px " + (30 + etape * 12) + "px";
+      $("moquerie4").textContent = "";
+      // le "non" se ratatine de honte (sans perdre sa position de fuite)
+      fuite.taille = 1 - etape * 0.18;
+      appliquer();
+      non.style.opacity = String(1 - etape * 0.22);
+      return;
+    }
+    exploser();
+    non.style.display = "none";
+    setTimeout(function(){
+      montrer("ecran5");
+      pluieFinale();
+    }, 1300);
+  });
+
+  /* ---------- explosion de coeurs ---------- */
+  function exploser(){
+    var zone = $("particules");
+    var emojis = ["❤️","💖","💘","💕","💗","💓","✨","🎉","💞"];
+    for (var i = 0; i < 90; i++){
+      var s = document.createElement("span");
+      s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      var angle = Math.random() * Math.PI * 2;
+      var dist = 120 + Math.random() * Math.max(window.innerWidth, window.innerHeight) * 0.55;
+      s.style.setProperty("--tx", Math.cos(angle) * dist + "px");
+      s.style.setProperty("--ty", Math.sin(angle) * dist + "px");
+      s.style.setProperty("--sc", (0.6 + Math.random() * 1.6).toFixed(2));
+      s.style.setProperty("--rot", Math.round(Math.random() * 720 - 360) + "deg");
+      s.style.fontSize = (18 + Math.random() * 26) + "px";
+      s.style.animationDelay = (Math.random() * 0.25).toFixed(2) + "s";
+      zone.appendChild(s);
+      (function(el){ setTimeout(function(){ el.remove(); }, 2200); })(s);
+    }
+  }
+
+  function pluieFinale(){
+    var n = 0;
+    var minuteur = setInterval(function(){
+      exploser();
+      if (++n >= 2) clearInterval(minuteur);
+    }, 700);
+  }
+
+  /* ---------- final ---------- */
+  var d = new Date();
+  $("dateJour").textContent = "Fait le " + d.toLocaleDateString("fr-FR", {
+    day: "numeric", month: "long", year: "numeric"
+  });
+
+  $("btnRejouer").addEventListener("click", function(){ location.reload(); });
+
+})();
+</script>
+</body>
+</html>
